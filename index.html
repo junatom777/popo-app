@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
   <style>
     /* Base setup optimized for toddlers & touch screens */
-    * {
+   *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -424,7 +424,7 @@
 
   </div>
 
-  <script>
+ <script>
     const POPO_UNLOCK_KEY = 'popo_unlocked_v1';
     const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/test_5kQ6ozcLj8SbeVOdIR0gw00';
 
@@ -445,9 +445,19 @@
     const isPopoUnlocked = syncPopoUnlockFromUrl();
 
     function openPopoCheckout() {
-      window.location.href = STRIPE_PAYMENT_LINK;}
+      window.location.href = STRIPE_PAYMENT_LINK;
+    }
+
+    function applyUnlockUI() {
+      if (!allUnlocked) return;
+      document.querySelectorAll('.lock-badge').forEach(b => {
+        b.textContent = '✓';
+        b.className = 'text-xs font-bold bg-green-500 text-white px-2.5 py-0.5 rounded-full';
+      });
+    }
+
     /* =====================================================================
-       1. DATA PACKS (Non-verbal Emoji + Colors)
+1. DATA PACKS (Non-verbal Emoji + Colors)
        ===================================================================== */
     const PACKS = {
       animals: [
@@ -494,7 +504,7 @@
     ];
 
     /* =====================================================================
-       2. PROCEDURAL WEB AUDIO API SOUND ENGINE (100% Free & Offline)
+2. PROCEDURAL WEB AUDIO API SOUND ENGINE (100% Free & Offline)
        ===================================================================== */
     let audioCtx = null;
     let soundEnabled = true;
@@ -550,10 +560,10 @@
     }
 
     function playDingRight() {
-      playTone(523.25, 'sine', 0.18, 0.28);        // C5
-      playTone(659.25, 'sine', 0.2, 0.28, null, 0.09); // E5
-      playTone(783.99, 'triangle', 0.32, 0.3, null, 0.18); // G5
-      playTone(1046.5, 'sine', 0.45, 0.3, null, 0.26); // C6
+      playTone(523.25, 'sine', 0.18, 0.28);
+      playTone(659.25, 'sine', 0.2, 0.28, null, 0.09);
+      playTone(783.99, 'triangle', 0.32, 0.3, null, 0.18);
+      playTone(1046.5, 'sine', 0.45, 0.3, null, 0.26);
     }
 
     function playFanfare() {
@@ -569,7 +579,7 @@
     }
 
     /* =====================================================================
-       3. CONFETTI / STARBURST PARTICLE SYSTEM
+3. CONFETTI / STARBURST PARTICLE SYSTEM
        ===================================================================== */
     const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
@@ -608,7 +618,7 @@
       particles.forEach((p, idx) => {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.25; // gravity
+        p.vy += 0.25;
         p.rot += p.vrot;
         p.alpha -= 0.018 / p.life;
 
@@ -647,12 +657,12 @@
     }
 
     /* =====================================================================
-       4. CORE GAME STATE & LOGIC
+4. CORE GAME STATE & LOGIC
        ===================================================================== */
     let currentPackKey = 'animals';
-    let allUnlocked = false;
+    let allUnlocked = isPopoUnlocked;
     let roundItems = [];
-    let eggStates = []; // { item, taps, cracked, matched, palette }
+    let eggStates = [];
     let activeEggIndex = null;
     let matchedCount = 0;
 
@@ -678,19 +688,14 @@
 
       return `
         <svg viewBox="0 0 100 124" class="w-full h-full drop-shadow-xl">
-          <!-- Shadow -->
           <ellipse cx="50" cy="116" rx="34" ry="8" fill="rgba(0,0,0,0.16)"/>
-          <!-- Egg Body -->
           <path d="M50 8 C22 8, 8 52, 8 76 C8 104, 28 116, 50 116 C72 116, 92 104, 92 76 C92 52, 78 8, 50 8 Z"
                 fill="${palette.body}" stroke="#FFFFFF" stroke-width="6"/>
-          <!-- Cute Pastel Spots -->
           <circle cx="32" cy="46" r="10" fill="${palette.spots}" opacity="0.9"/>
           <circle cx="68" cy="36" r="8" fill="${palette.spots}" opacity="0.9"/>
           <circle cx="66" cy="86" r="13" fill="${palette.spots}" opacity="0.85"/>
           <circle cx="28" cy="88" r="7" fill="${palette.spots}" opacity="0.85"/>
-          <!-- Highlight -->
           <ellipse cx="32" cy="32" rx="7" ry="13" transform="rotate(24 32 32)" fill="rgba(255,255,255,0.45)"/>
-          <!-- Cracks -->
           ${crackPaths}
         </svg>
         ${isHint ? `<div class="hand-hint absolute -bottom-8 left-1/2 -translate-x-1/2 text-4xl">👆</div>` : ''}
@@ -738,7 +743,6 @@
       const row = document.getElementById('eggs-row');
       row.innerHTML = '';
 
-      // Show hand hint on the first remaining egg
       const firstUnmatched = eggStates.findIndex(e => !e.matched);
 
       eggStates.forEach((state, idx) => {
@@ -757,7 +761,7 @@
           wrapper.classList.add('egg-idle');
           wrapper.style.animationDelay = `${idx * 0.2}s`;
           wrapper.innerHTML = createEggSVG(state.palette, state.taps, idx === firstUnmatched);
-          wrapper.onclick = (e) => handleEggTap(idx, wrapper);
+          wrapper.onclick = () => handleEggTap(idx, wrapper);
         }
 
         row.appendChild(wrapper);
@@ -771,7 +775,7 @@
       state.taps++;
       el.classList.remove('egg-idle');
       el.classList.remove('egg-shake');
-      void el.offsetWidth; // trigger reflow
+      void el.offsetWidth;
       el.classList.add('egg-shake');
 
       const rect = el.getBoundingClientRect();
@@ -784,7 +788,6 @@
         el.innerHTML = createEggSVG(state.palette, state.taps, false);
         spawnBurst(cx, cy, 8, true);
       } else {
-        // Egg Cracks Open!
         state.cracked = true;
         playCrackPop();
         spawnBurst(cx, cy, 34, true);
@@ -796,7 +799,7 @@
     }
 
     /* =====================================================================
-       5. STAGE 2: SHAPE / SILHOUETTE MATCHING (Drag & Drop + Tap-to-Match)
+5. STAGE 2: SHAPE / SILHOUETTE MATCHING (Drag & Drop + Tap-to-Match)
        ===================================================================== */
     function startMatchingStage(eggIdx) {
       activeEggIndex = eggIdx;
@@ -817,7 +820,6 @@
         document.getElementById('drag-hand-hint').classList.remove('hidden');
       }, 550);
 
-      // Build 3 silhouette target slots (always includes the right item)
       const distractors = shuffle(PACKS[currentPackKey].filter(p => p.id !== activeItem.id)).slice(0, 2);
       const targets = shuffle([activeItem, ...distractors]);
 
@@ -829,8 +831,6 @@
         slot.className = 'target-slot aspect-square flex items-center justify-center relative focus:outline-none';
         slot.dataset.targetId = target.id;
         slot.innerHTML = `<span class="text-7xl leading-none silhouette-emoji">${target.emoji}</span>`;
-
-        // Tap-to-match accessibility for young toddlers
         slot.onclick = () => evaluateMatch(target.id, slot);
         targetsRow.appendChild(slot);
       });
@@ -866,7 +866,6 @@
         currentY = point.clientY - dragStartY;
         itemEl.style.transform = `translate(${currentX}px, ${currentY}px) scale(1.12)`;
 
-        // Highlight hovered slot
         const hovered = getHoveredSlot(point.clientX, point.clientY);
         document.querySelectorAll('.target-slot').forEach(s => s.classList.remove('highlight'));
         if (hovered) hovered.classList.add('highlight');
@@ -882,7 +881,6 @@
         if (hovered) {
           evaluateMatch(hovered.dataset.targetId, hovered);
         } else {
-          // Bounce gently back home
           itemEl.style.transition = 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)';
           itemEl.style.transform = 'translate(0px, 0px)';
           setTimeout(() => itemEl.classList.add('gentle-bounce'), 300);
@@ -918,7 +916,6 @@
       const cy = sRect.top - stageRect.top + sRect.height / 2;
 
       if (targetId === state.item.id) {
-        // CORRECT MATCH!
         playDingRight();
         state.matched = true;
         matchedCount++;
@@ -945,7 +942,6 @@
           }
         }, 900);
       } else {
-        // WRONG MATCH (Comedic bounce & soft boing for Shorts engagement!)
         playBoingWrong();
         itemEl.style.transition = 'transform 0.25s ease';
         itemEl.style.transform = 'translate(0px, 0px)';
@@ -958,10 +954,11 @@
     }
 
     /* =====================================================================
-       6. PACK DRAWER, COPPA PARENT GATE & MOCK MONETIZATION
+6. PACK DRAWER, COPPA PARENT GATE & STRIPE CHECKOUT
        ===================================================================== */
     function openPackDrawer() {
       playKnock();
+      applyUnlockUI();
       document.getElementById('pack-modal').classList.remove('hidden');
     }
 
@@ -1009,7 +1006,7 @@
       if (parseInt(gateInputStr, 10) === correct) {
         playDingRight();
         document.getElementById('parent-gate-modal').classList.add('hidden');
-        document.getElementById('purchase-modal').classList.remove('hidden');
+        openPopoCheckout();
       } else {
         playBoingWrong();
         gateInputStr = '';
@@ -1021,23 +1018,16 @@
     }
 
     function unlockAllDemo() {
-      allUnlocked = true;
-      playFanfare();
-      spawnBurst(canvas.width / 2, canvas.height / 2, 55, true);
-      document.querySelectorAll('.lock-badge').forEach(b => {
-        b.textContent = '✓';
-        b.className = 'text-xs font-bold bg-green-500 text-white px-2.5 py-0.5 rounded-full';
-      });
-      document.getElementById('purchase-modal').classList.add('hidden');
-      document.getElementById('pack-modal').classList.remove('hidden');
+      openPopoCheckout();
     }
 
     /* =====================================================================
-       7. INITIALIZATION
+7. INITIALIZATION
        ===================================================================== */
     window.addEventListener('resize', resizeCanvas);
     window.onload = function () {
       resizeCanvas();
+      applyUnlockUI();
       resetRound();
     };
   </script>
