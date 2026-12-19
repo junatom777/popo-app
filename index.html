@@ -425,6 +425,27 @@
   </div>
 
   <script>
+    const POPO_UNLOCK_KEY = 'popo_unlocked_v1';
+    const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/test_5kQ6ozcLj8SbeVOdIR0gw00';
+
+    function syncPopoUnlockFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('unlocked') === 'true') {
+        localStorage.setItem(POPO_UNLOCK_KEY, 'true');
+        params.delete('unlocked');
+        const nextUrl =
+          window.location.pathname +
+          (params.toString() ? `?${params.toString()}` : '') +
+          window.location.hash;
+        window.history.replaceState({}, '', nextUrl);
+      }
+      return localStorage.getItem(POPO_UNLOCK_KEY) === 'true';
+    }
+
+    const isPopoUnlocked = syncPopoUnlockFromUrl();
+
+    function openPopoCheckout() {
+      window.location.href = STRIPE_PAYMENT_LINK;}
     /* =====================================================================
        1. DATA PACKS (Non-verbal Emoji + Colors)
        ===================================================================== */
